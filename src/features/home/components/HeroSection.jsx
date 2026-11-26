@@ -12,9 +12,11 @@ import { useNavigate } from "react-router-dom";
 import technicianImage from "../../../assets/images/servicelink-technician.jpg";
 import { ROUTES } from "../../../constants/routes.js";
 import mockProviders from "../../../data/mockProviders.js";
+import { getProviderLocationOptions, matchesProviderLocation } from "../../../utils/providerLocation.js";
 import ProvidersGrid from "../../providers/components/ProvidersGrid.jsx";
 
 const SEARCH_RESULT_LIMIT = 10;
+const locationOptions = getProviderLocationOptions(mockProviders);
 const normalize = (value = "") =>
   value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 
@@ -26,12 +28,11 @@ function HeroSection() {
   const navigate = useNavigate();
   const submit = (event) => {
     event.preventDefault();
-    if (!service.trim() && !location) {
-      setError("Saisissez un service ou choisissez une ville.");
+    if (!service.trim() && !location.trim()) {
+      setError("Saisissez un service, une ville ou un quartier.");
       return;
     }
     const term = normalize(service.trim());
-    const place = normalize(location);
     const matches = mockProviders.filter((provider) => {
       const searchableText = normalize([
         provider.name,
@@ -39,9 +40,8 @@ function HeroSection() {
         provider.description,
         ...provider.services,
       ].join(" "));
-      const locationText = normalize(`${provider.city} ${provider.district}`);
       return (!term || searchableText.includes(term)) &&
-        (!place || locationText.includes(place));
+        matchesProviderLocation(provider, location);
     });
     setSearchResults(matches);
   };
@@ -135,21 +135,20 @@ function HeroSection() {
                   <span className="block text-[10px] font-semibold text-slate-500">
                     Ville ou quartier
                   </span>
-                  <select
+                  <input
+                    type="search"
+                    list="home-provider-locations"
                     value={location}
                     onChange={(e) => {
                       setLocation(e.target.value);
                       setError("");
                     }}
                     className="w-full bg-transparent text-sm outline-none"
-                  >
-                    <option value="">Douala</option>
-                    <option>Douala</option>
-                    <option>Yaoundé</option>
-                    <option>Bafoussam</option>
-                    <option>Kribi</option>
-                    <option>Limbe</option>
-                  </select>
+                    placeholder="Akwa, Douala…"
+                  />
+                  <datalist id="home-provider-locations">
+                    {locationOptions.map((place) => <option key={place} value={place} />)}
+                  </datalist>
                 </span>
               </label>
               <button

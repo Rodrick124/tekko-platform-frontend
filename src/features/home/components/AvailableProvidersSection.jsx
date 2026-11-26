@@ -11,6 +11,7 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import mockCategories from "../../../data/mockCategories.js";
 import mockProviders from "../../../data/mockProviders.js";
+import tekkoLogo from "../../../assets/images/branding/tekko-logo-header.png";
 
 const featuredCategoryId = "climatisation";
 const secondaryCategoryIds = ["electricite", "plomberie"];
@@ -28,11 +29,8 @@ function ProviderList({ providers }) {
             to={`/prestataires/${provider.id}`}
             className="flex min-w-0 items-center gap-3"
           >
-            <span className="relative grid size-12 shrink-0 place-items-center rounded-full bg-blue-100 font-bold text-blue-700">
-              {provider.name
-                .split(" ")
-                .map((word) => word[0])
-                .join("")}
+            <span className="relative grid size-12 shrink-0 place-items-center rounded-xl border border-blue-100 bg-white p-1">
+              <img src={tekkoLogo} alt="Logo Tekko" className="h-full w-full object-contain" />
               <i
                 className={`absolute bottom-0 right-0 size-3 rounded-full ring-2 ring-white ${provider.available ? "bg-green-500" : "bg-amber-400"}`}
               />
@@ -44,7 +42,7 @@ function ProviderList({ providers }) {
               <span className="flex flex-wrap items-center gap-x-2 text-[11px] text-slate-500">
                 <span className="inline-flex items-center gap-1">
                   <MapPin size={12} />
-                  {provider.city}
+                  {provider.district}, {provider.city}
                 </span>
                 <b className="text-emerald-700">
                   Arrivée estimée : {provider.eta}
