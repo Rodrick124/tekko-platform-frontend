@@ -2,7 +2,7 @@
 
 Tekko is a Cameroon-focused service marketplace frontend that helps clients find qualified local providers, review their services, and unlock provider contact details. The product experience is designed around quick discovery, verified providers, and simple client access through MTN Mobile Money or Orange Money.
 
-This repository contains the frontend application for the Tekko platform. It currently uses local mock data and browser storage so the main workflows can be tested before a production API is connected.
+This repository contains the frontend application for the Tekko platform. It uses the Tekko API (the `tekko-back` project) for accounts, providers, contact access and messages. **Payments are turned off for now**, and most admin pages are still placeholders.
 
 ## Product Areas
 
@@ -37,6 +37,12 @@ This repository contains the frontend application for the Tekko platform. It cur
 npm install
 ```
 
+### Start the API
+
+Follow the setup steps in the `tekko-back` README, including `npm run seed`, then run `npm run dev` there. By default, this app uses `http://localhost:3000/api`. To use another address, copy `.env.example` to `.env` and change `VITE_API_BASE_URL`.
+
+Open the app at `http://localhost:5173`, not `127.0.0.1`. The API's `CORS_ORIGINS` must match this address exactly. If Vite uses another port, change `CORS_ORIGINS` and `FRONTEND_URL` in the API's `.env`, then restart the API.
+
 ### Start the development server
 
 ```bash
@@ -68,25 +74,18 @@ npm run preview # Preview the production build locally
 | Admin login | `/admin/connexion` |
 | Admin dashboard | `/admin` |
 
-## Demo Authentication
+## Accounts
 
-Authentication is currently local and intended for development and QA only. Passwords are not suitable for production use and must be replaced by server-side authentication before release.
+The API handles logins. Access tokens are kept in memory only, and a secure refresh cookie restores the session after a reload. Client and admin logins share that cookie, so a browser can use only one at a time.
 
-### Seeded tester accounts
+`npm run seed` in `tekko-back` creates these development accounts:
 
 | Name | Email | Phone | Password |
 | --- | --- | --- | --- |
 | Amina Testeur | `amina.testeur@example.cm` | `690123456` | `TekkoDemo123` |
 | Michel QA | `michel.qa@example.cm` | `677987654` | `TekkoDemo456` |
 
-Open `/connexion` to test login. Open `/inscription` to create another mock client account. New accounts are appended to the browser's `localStorage` mock collection and remain available after reload or logout.
-
-To reset browser-created accounts, clear these localStorage keys in the browser for the current origin:
-
-- `tekko.demo.users`
-- `tekko.demo.session`
-
-Seeded accounts are defined in [`src/data/mockUsers.js`](src/data/mockUsers.js). The local persistence adapter is [`src/services/authService.js`](src/services/authService.js).
+Accounts created in the old demo do not exist in the API. To remove them from the browser, delete the `tekko.demo.*` values in local storage and the `tekko-demo-access:*` values in session storage. To create an admin, follow the `tekko-back` README.
 
 ## Project Structure
 
@@ -95,35 +94,28 @@ src/
 	components/     Shared UI and layout components
 	constants/      Route and application constants
 	context/        React context providers
-	data/           Mock providers, categories, users, and statistics
+	data/           Page content and unused mock data
 	features/       Feature-specific components and pages
 	hooks/          Reusable React hooks
 	pages/          Public top-level pages
 	routes/         Router and protected-route definitions
-	services/       API and local demo service modules
+	services/       API client, session, and services
 	utils/          Formatting and utility functions
 ```
 
 ## Current Limitations
 
-- There is no production backend integration yet.
-- Mock accounts and sessions are stored in browser localStorage.
-- Payment and contact-unlock flows are demonstrations only.
-- Demo passwords are stored locally and must not be used as a security model.
-- The application is currently configured as a frontend-only Vite project.
+- Clients cannot start payments, even when the API uses mock payments. The payment page shows a contact only if the client already has access.
+- The payment form and pop-ups are kept for later but are not used. They still contain simulated payment text.
+- After login, the admin pages are still placeholders.
+- The terms and privacy pages do not exist yet, and the support email still uses the old domain.
+- Some claims on the site, such as `98.4%`, `~35 min` and `100% Vérifié`, still need proof or must be removed before launch.
 
 ## Development Notes
 
-Keep feature-specific UI and behavior inside `src/features`, shared primitives inside `src/components`, and data access behind service modules. When the backend is introduced, replace the local implementations in `src/services` while keeping the page and context APIs stable where possible.
+Keep feature-specific UI and behavior inside `src/features`, shared primitives inside `src/components`, and data access behind service modules. Use `useApi` to load data, and include everything the request uses in its key. Never save tokens or contacts in browser storage.
 
-The auth flow currently uses demo data. Open `/connexion` with one of these accounts:
-
-| Name | Email | Phone | Password |
-| --- | --- | --- | --- |
-| Amina Testeur | `amina.testeur@example.cm` | `690123456` | `TekkoDemo123` |
-| Michel QA | `michel.qa@example.cm` | `677987654` | `TekkoDemo456` |
-
-Accounts created through `/inscription` are appended to the browser's `localStorage` mock user collection, so they remain available after reload. They do not modify the source mock file. Clear the `tekko.demo.users` and `tekko.demo.session` localStorage keys to reset browser-created accounts.
+Before connecting payments, read sections 7–10 of `docs/FRONTEND_INTEGRATION.md` in `tekko-back`.
 
 This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
 

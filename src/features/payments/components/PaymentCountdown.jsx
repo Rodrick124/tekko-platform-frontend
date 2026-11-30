@@ -1,20 +1,16 @@
 import { useEffect, useState } from 'react'
 
-function PaymentCountdown({duration = 90, onExpire}) {
+function PaymentCountdown({duration = 90, paused = false, onExpire}) {
   const [remaining, setRemaining] = useState(duration)
   useEffect(() => {
-    const timer = window.setInterval(() => {
-      setRemaining((value) => {
-        if (value <= 1) {
-          window.clearInterval(timer)
-          onExpire()
-          return 0
-        }
-        return value - 1
-      })
-    }, 1000)
-    return () => window.clearInterval(timer)
-  }, [duration, onExpire])
+    if (paused) return undefined
+    if (remaining <= 0) {
+      onExpire()
+      return undefined
+    }
+    const timer = window.setTimeout(() => setRemaining((value) => value - 1), 1000)
+    return () => window.clearTimeout(timer)
+  }, [remaining, paused, onExpire])
 
   const progress = (remaining / duration) * 360
   return (

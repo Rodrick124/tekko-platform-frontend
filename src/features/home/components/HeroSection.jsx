@@ -11,20 +11,23 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import technicianImage from "../../../assets/images/servicelink-technician.jpg";
 import { ROUTES } from "../../../constants/routes.js";
-import mockProviders from "../../../data/mockProviders.js";
-import { getProviderLocationOptions, matchesProviderLocation } from "../../../utils/providerLocation.js";
+import AsyncState from "../../../components/common/AsyncState.jsx";
+import useApi from "../../../hooks/useApi.js";
+import providerService from "../../../services/providerService.js";
 import ProvidersGrid from "../../providers/components/ProvidersGrid.jsx";
 
 const SEARCH_RESULT_LIMIT = 10;
-const locationOptions = getProviderLocationOptions(mockProviders);
-const normalize = (value = "") =>
-  value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 
 function HeroSection() {
   const [service, setService] = useState("");
   const [location, setLocation] = useState("");
   const [error, setError] = useState("");
-  const [searchResults, setSearchResults] = useState(null);
+  const [query, setQuery] = useState(null);
+  const results = useApi(query && JSON.stringify(query), (signal) =>
+    providerService.list({ ...query, limit: SEARCH_RESULT_LIMIT }, signal),
+  );
+  const locationOptions = useApi("locations", providerService.getLocations).data ?? [];
+  const total = results.meta?.total ?? 0;
   const navigate = useNavigate();
   const submit = (event) => {
     event.preventDefault();
@@ -32,23 +35,15 @@ function HeroSection() {
       setError("Saisissez un service, une ville ou un quartier.");
       return;
     }
-    const term = normalize(service.trim());
-    const matches = mockProviders.filter((provider) => {
-      const searchableText = normalize([
-        provider.name,
-        provider.category,
-        provider.description,
-        ...provider.services,
-      ].join(" "));
-      return (!term || searchableText.includes(term)) &&
-        matchesProviderLocation(provider, location);
+    setQuery({
+      search: service.trim() || undefined,
+      location: location.trim() || undefined,
     });
-    setSearchResults(matches);
   };
   const viewAllResults = () => {
     const params = new URLSearchParams();
-    if (service.trim()) params.set("service", service.trim());
-    if (location) params.set("localisation", location);
+    if (query.search) params.set("service", query.search);
+    if (query.location) params.set("localisation", query.location);
     navigate(`${ROUTES.providers}?${params}`);
   };
   return (
@@ -182,18 +177,19 @@ function HeroSection() {
               </button>
             ))}
           </div>
-          {searchResults && (
+          {query && (
             <section className="mt-8" aria-live="polite">
+              <AsyncState loading={results.loading} error={results.error} onRetry={results.reload}>
               <div className="mb-4 flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
                 <div>
                   <p className="text-xs font-bold uppercase tracking-wider text-blue-700">
                     Résultats de recherche
                   </p>
                   <h2 className="mt-1 text-xl font-bold text-slate-950">
-                    {searchResults.length} prestataire{searchResults.length === 1 ? "" : "s"} trouvé{searchResults.length === 1 ? "" : "s"}
+                    {total} prestataire{total === 1 ? "" : "s"} trouvé{total === 1 ? "" : "s"}
                   </h2>
                 </div>
-                {searchResults.length > SEARCH_RESULT_LIMIT && (
+                {total > SEARCH_RESULT_LIMIT && (
                   <button
                     type="button"
                     onClick={viewAllResults}
@@ -203,13 +199,14 @@ function HeroSection() {
                   </button>
                 )}
               </div>
-              {searchResults.length ? (
-                <ProvidersGrid providers={searchResults.slice(0, SEARCH_RESULT_LIMIT)} />
+              {results.data?.length ? (
+                <ProvidersGrid providers={results.data} />
               ) : (
                 <div className="rounded-2xl bg-white p-6 text-sm text-slate-600 shadow-sm ring-1 ring-slate-200">
                   Aucun prestataire ne correspond à votre recherche.
                 </div>
               )}
+              </AsyncState>
             </section>
           )}
       </div>

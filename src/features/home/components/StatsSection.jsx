@@ -1,8 +1,11 @@
 import { Clock3, Coins, ThumbsUp, UsersRound } from "lucide-react";
+import useApi from "../../../hooks/useApi.js";
+import providerService from "../../../services/providerService.js";
+
 const stats = [
   {
-    value: "480+",
-    label: "Artisans audités",
+    id: "providers",
+    label: "Prestataires publiés",
     icon: UsersRound,
     tone: "bg-blue-100 text-blue-700",
   },
@@ -26,10 +29,11 @@ const stats = [
   },
 ];
 function StatsSection() {
+  const { data } = useApi("stats", providerService.getStats);
   return (
     <section className="bg-[#eff4ff] py-6" aria-label="Chiffres clés">
       <div className="mx-auto grid max-w-6xl grid-cols-2 gap-3 px-4 md:grid-cols-4 lg:px-8">
-        {stats.map(({ value, label, icon: Icon, tone }) => (
+        {stats.map(({ id, value, label, icon: Icon, tone }) => (
           <article
             key={label}
             className="flex items-center gap-3 rounded-xl bg-white p-4 shadow-sm"
@@ -41,7 +45,7 @@ function StatsSection() {
             </span>
             <span>
               <strong className="block text-xl leading-tight md:text-2xl">
-                {value}
+                {id === "providers" ? (data?.publishedProviders ?? "—") : value}
               </strong>
               <small className="text-slate-500">{label}</small>
             </span>

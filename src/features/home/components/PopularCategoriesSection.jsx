@@ -9,7 +9,9 @@ import {
 } from "lucide-react";
 import { Link } from "react-router-dom";
 import { ROUTES } from "../../../constants/routes.js";
-import mockCategories from "../../../data/mockCategories.js";
+import AsyncState from "../../../components/common/AsyncState.jsx";
+import useApi from "../../../hooks/useApi.js";
+import providerService from "../../../services/providerService.js";
 const icons = {
   electricite: Bolt,
   climatisation: Snowflake,
@@ -27,6 +29,7 @@ const tones = {
   informatique: "bg-blue-50 text-blue-700",
 };
 function PopularCategoriesSection() {
+  const { data = [], error, loading, reload } = useApi("categories", providerService.getCategories);
   return (
     <section className="py-16">
       <div className="mx-auto max-w-6xl px-4 lg:px-8">
@@ -44,8 +47,9 @@ function PopularCategoriesSection() {
             géolocalisés immédiatement disponibles.
           </p>
         </div>
+        <AsyncState loading={loading} error={error} onRetry={reload}>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {mockCategories.map((category) => {
+          {data.map((category) => {
             const Icon = icons[category.id] || Wrench;
             return (
               <Link
@@ -55,7 +59,7 @@ function PopularCategoriesSection() {
               >
                 <div>
                   <span
-                    className={`grid size-14 place-items-center rounded-2xl ${tones[category.id]}`}
+                    className={`grid size-14 place-items-center rounded-2xl ${tones[category.id] ?? "bg-blue-50 text-blue-700"}`}
                   >
                     <Icon size={28} />
                   </span>
@@ -79,6 +83,7 @@ function PopularCategoriesSection() {
             );
           })}
         </div>
+        </AsyncState>
       </div>
     </section>
   );

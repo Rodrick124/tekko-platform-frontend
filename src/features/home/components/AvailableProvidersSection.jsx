@@ -9,8 +9,9 @@ import {
 } from "lucide-react";
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import mockCategories from "../../../data/mockCategories.js";
-import mockProviders from "../../../data/mockProviders.js";
+import AsyncState from "../../../components/common/AsyncState.jsx";
+import useApi from "../../../hooks/useApi.js";
+import providerService from "../../../services/providerService.js";
 import tekkoLogo from "../../../assets/images/branding/tekko-logo-header.png";
 
 const featuredCategoryId = "climatisation";
@@ -37,19 +38,19 @@ function ProviderList({ providers }) {
             </span>
             <span className="min-w-0">
               <strong className="block truncate">
-                {provider.name} <span className="text-emerald-700">✓</span>
+                {provider.name} {provider.verified && <span className="text-emerald-700">✓</span>}
               </strong>
               <span className="flex flex-wrap items-center gap-x-2 text-[11px] text-slate-500">
                 <span className="inline-flex items-center gap-1">
                   <MapPin size={12} />
                   {provider.district}, {provider.city}
                 </span>
-                <b className="text-emerald-700">
+                {provider.eta && <b className="text-emerald-700">
                   Arrivée estimée : {provider.eta}
-                </b>
+                </b>}
                 <span className="inline-flex items-center gap-1">
                   <Star size={11} />
-                  {provider.rating} ({provider.jobs})
+                  {provider.rating ?? "Non noté"} ({provider.jobs})
                 </span>
               </span>
             </span>
@@ -73,16 +74,30 @@ function ProviderList({ providers }) {
   );
 }
 
+function CategoryProviders({ categoryId }) {
+  const { data, error, loading, reload } = useApi(categoryId, (signal) =>
+    providerService.list({ category: categoryId, sort: "rating", limit: TOP_PROVIDER_LIMIT }, signal),
+  );
+  return (
+    <AsyncState loading={loading} error={error} onRetry={reload}>
+      <ProviderList providers={data ?? []} />
+    </AsyncState>
+  );
+}
+
+function AvailableCount({ categoryId }) {
+  const { meta } = useApi(categoryId, (signal) =>
+    providerService.list({ category: categoryId, availability: "now", limit: 1 }, signal),
+  );
+  return <>{meta?.total ?? "—"} disponibles maintenant</>;
+}
+
 function AvailableProvidersSection() {
+  const { data = [], error, loading, reload } = useApi("categories", providerService.getCategories);
   const [openCategory, setOpenCategory] = useState(featuredCategoryId);
-  const categories = mockCategories.filter(
+  const categories = data.filter(
     ({ id }) => id === featuredCategoryId || secondaryCategoryIds.includes(id),
   );
-
-  const getTopProviders = (categoryId) => mockProviders
-    .filter(({ categoryId: providerCategoryId }) => providerCategoryId === categoryId)
-    .sort((first, second) => second.rating - first.rating || second.jobs - first.jobs)
-    .slice(0, TOP_PROVIDER_LIMIT);
 
   return (
     <section className="bg-[#eff4ff] py-16">
@@ -102,11 +117,10 @@ function AvailableProvidersSection() {
             <strong className="text-blue-700">100 FCFA / 24h</strong>
           </div>
         </div>
+        <AsyncState loading={loading} error={error} onRetry={reload}>
         <div className="grid gap-3">
           {categories.map((category) => {
-            const providers = getTopProviders(category.id);
             const isOpen = openCategory === category.id;
-            const availableCount = providers.filter(({ available }) => available).length;
 
             return (
               <div key={category.id} className="overflow-hidden rounded-2xl bg-white shadow-md">
@@ -125,7 +139,7 @@ function AvailableProvidersSection() {
                       <strong className="block">
                         {category.name}{" "}
                         <small className="ml-2 rounded-full bg-emerald-100 px-2 py-1 text-[10px] text-emerald-800">
-                          {availableCount} disponibles maintenant
+                          <AvailableCount categoryId={category.id} />
                         </small>
                       </strong>
                       <small className="text-slate-500">{category.description}</small>
@@ -135,13 +149,14 @@ function AvailableProvidersSection() {
                 </button>
                 {isOpen && (
                   <div id={`provider-list-${category.id}`}>
-                    <ProviderList providers={providers} />
+                    <CategoryProviders categoryId={category.id} />
                   </div>
                 )}
               </div>
             );
           })}
         </div>
+        </AsyncState>
       </div>
     </section>
   );

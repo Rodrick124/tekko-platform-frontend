@@ -1,15 +1,14 @@
-import { ArrowLeft, ExternalLink } from 'lucide-react'
+import { ArrowLeft, ExternalLink, RefreshCw } from 'lucide-react'
 import { Link, useParams } from 'react-router-dom'
+import AsyncState from '../../../components/common/AsyncState.jsx'
 import { ROUTES } from '../../../constants/routes.js'
-import mockProviders from '../../../data/mockProviders.js'
+import useApi from '../../../hooks/useApi.js'
+import paymentService from '../../../services/paymentService.js'
 import PaymentStatusCard from '../components/PaymentStatusCard.jsx'
-import PaymentTimeline from '../components/PaymentTimeline.jsx'
-import UnlockedContactCard from '../components/UnlockedContactCard.jsx'
-import { findDemoGrantByReference } from '../services/paymentDemo.js'
+
 function PaymentStatusPage() {
-  const {reference} = useParams()
-  const grant = findDemoGrantByReference(reference)
-  const provider = grant ? mockProviders.find((item) => item.id === grant.providerId) : null
-  return <section className="py-14"><div className="mx-auto max-w-4xl px-4 lg:px-8"><PaymentStatusCard status={grant ? 'confirmed' : 'pending'} reference={reference}/>{grant && provider ? <div className="mt-6"><UnlockedContactCard provider={provider} grant={grant}/></div> : <PaymentTimeline/>}<div className="mt-6 flex flex-col justify-center gap-3 sm:flex-row">{grant && provider && <Link to={'/contact-debloque/' + provider.id} className="inline-flex items-center justify-center gap-2 rounded-xl bg-blue-600 px-5 py-3 text-sm font-bold text-white"><ExternalLink size={17}/>Ouvrir le contact</Link>}<Link to={provider ? '/prestataires/' + provider.id : ROUTES.providers} className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-5 py-3 text-sm font-bold"><ArrowLeft size={17}/>Retour au prestataire</Link></div>{!grant && <p className="mt-5 text-center text-xs text-slate-500">Cette référence ne correspond à aucun accès actif dans cet onglet.</p>}</div></section>
+  const { reference } = useParams()
+  const { data: payment, error, loading, reload } = useApi(reference, (signal) => paymentService.getStatus(reference, signal))
+  return <section className="py-14"><div className="mx-auto max-w-4xl px-4 lg:px-8"><AsyncState loading={loading} error={error} onRetry={reload}>{payment && <><PaymentStatusCard status={payment.status} reference={payment.reference} isOpen={payment.isOpen}/><p className="mt-4 text-center text-sm text-slate-600">{payment.provider.name} • {payment.provider.category}</p><div className="mt-6 flex flex-col justify-center gap-3 sm:flex-row">{payment.status === 'confirmed' && <Link to={`/contact-debloque/${payment.provider.id}`} className="inline-flex items-center justify-center gap-2 rounded-xl bg-blue-600 px-5 py-3 text-sm font-bold text-white"><ExternalLink size={17}/>Vérifier l’accès au contact</Link>}{payment.isOpen && <button type="button" onClick={reload} className="inline-flex items-center justify-center gap-2 rounded-xl bg-blue-600 px-5 py-3 text-sm font-bold text-white"><RefreshCw size={17}/>Actualiser</button>}</div></>}</AsyncState><div className="mt-6 text-center"><Link to={ROUTES.clientPayments} className="inline-flex items-center gap-2 text-sm font-bold text-blue-700"><ArrowLeft size={17}/>Mes paiements</Link></div></div></section>
 }
 export default PaymentStatusPage
