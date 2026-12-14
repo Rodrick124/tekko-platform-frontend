@@ -28,6 +28,7 @@ import AdminProvidersPage from '../features/admin/pages/AdminProvidersPage.jsx'
 import AdminProviderFormPage from '../features/admin/pages/AdminProviderFormPage.jsx'
 import AdminCategoriesPage from '../features/admin/pages/AdminCategoriesPage.jsx'
 import AdminTransactionsPage from '../features/admin/pages/AdminTransactionsPage.jsx'
+import AdminTransactionDetailsPage from '../features/admin/pages/AdminTransactionDetailsPage.jsx'
 import AdminUnlocksPage from '../features/admin/pages/AdminUnlocksPage.jsx'
 import AdminAnalyticsPage from '../features/admin/pages/AdminAnalyticsPage.jsx'
 import AdminAuditLogsPage from '../features/admin/pages/AdminAuditLogsPage.jsx'
@@ -71,6 +72,7 @@ function AppRoutes() {
         <Route path={ROUTES.adminProviderEdit} element={<AdminProviderFormPage />} />
         <Route path={ROUTES.adminCategories} element={<AdminCategoriesPage />} />
         <Route path={ROUTES.adminTransactions} element={<AdminTransactionsPage />} />
+        <Route path={ROUTES.adminTransactionDetails} element={<AdminTransactionDetailsPage />} />
         <Route path={ROUTES.adminUnlocks} element={<AdminUnlocksPage />} />
         <Route path={ROUTES.adminAnalytics} element={<AdminAnalyticsPage />} />
         <Route path={ROUTES.adminAuditLogs} element={<AdminAuditLogsPage />} />
