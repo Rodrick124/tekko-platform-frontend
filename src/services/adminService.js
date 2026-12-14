@@ -4,6 +4,8 @@ const providerPath = (id) => `/admin/providers/${encodeURIComponent(id)}`
 
 export default {
   getDashboard: (signal) => api.get('/admin/dashboard', { signal }),
+  /** `from` and `to` are YYYY-MM-DD days in Cameroon, both included. */
+  getAnalytics: (params, signal) => api.get('/admin/analytics', { params, signal }),
   // Includes inactive categories. 50 is the API's maximum.
   getCategories: (signal) => api.get('/admin/categories', { params: { limit: 50 }, signal }),
 
