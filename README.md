@@ -59,6 +59,17 @@ npm run build   # Create a production build
 npm run preview # Preview the production build locally
 ```
 
+## Deploying on Vercel
+
+[vercel.json](vercel.json) does two things:
+
+- It forwards `/api/*` to the Tekko API, so login cookies stay on the frontend's domain. If the API address changes, update it there. **Use only an address you control**, because passwords and login cookies are sent to it.
+- It opens `index.html` for page addresses, so direct links and password reset links work.
+
+In the frontend's Vercel project, set `VITE_API_BASE_URL=/api` for **Production** only, then redeploy. Vite adds this value during the build, so changing it has no effect until the next deployment. Preview deployments also forward `/api/*` to the production API, so do not use them to test changes to data.
+
+In the API's Vercel project, `FRONTEND_URL` must be the frontend's main address, and `CORS_ORIGINS` must include every address people use to log in.
+
 ## Important Routes
 
 | Area | Route |
