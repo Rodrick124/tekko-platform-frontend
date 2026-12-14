@@ -2,7 +2,7 @@
 
 Tekko is a Cameroon-focused service marketplace frontend that helps clients find qualified local providers, review their services, and unlock provider contact details. The product experience is designed around quick discovery, verified providers, and simple client access through MTN Mobile Money or Orange Money.
 
-This repository contains the frontend application for the Tekko platform. It uses the Tekko API (the `tekko-back` project) for accounts, providers, contact access and messages. **Payments are turned off for now**, and most admin pages are still placeholders.
+This repository contains the frontend application for the Tekko platform. It uses the Tekko API (the `tekko-back` project) for accounts, providers, contact access and messages. **Payments are turned off for now**.
 
 ## Product Areas
 
@@ -118,7 +118,7 @@ src/
 
 - Clients cannot start payments, even when the API uses mock payments. The payment page shows a contact only if the client already has access.
 - The payment form and pop-ups are kept for later but are not used. They still contain simulated payment text.
-- After login, the admin pages are still placeholders.
+- There is no admin page for contact messages yet. The dashboard only shows how many are new.
 - The terms and privacy pages do not exist yet, and the support email still uses the old domain.
 - Some claims on the site, such as `98.4%`, `~35 min` and `100% Vérifié`, still need proof or must be removed before launch.
 
